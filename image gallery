@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Gallery</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1>Photo Portfolio</h1>
+
+        <div class="filter-buttons">
+            <button class="btn active" data-name="all">Show all</button>
+            <button class="btn" data-name="nature">Nature</button>
+            <button class="btn" data-name="architecture">Architecture</button>
+            <button class="btn" data-name="people">People</button>
+            <button class="btn" data-name="Animae">Animae</button>
+        </div>
+
+        <div class="filterable-cards">
+            <div class="card" data-name="nature">
+                <img src="https://picsum.photos/id/10/400/300" alt="nature">
+                <div class="card-body"><h6>Forest Mist</h6></div>
+            </div>
+            <div class="card" data-name="architecture">
+                <img src="https://picsum.photos/id/1011/400/300" alt="architecture">
+                <div class="card-body"><h6>City Scape</h6></div>
+            </div>
+            <div class="card" data-name="people">
+                <img src="https://picsum.photos/id/1005/400/300" alt="people">
+                <div class="card-body"><h6>Portrait</h6></div>
+            </div>
+            <div class="card" data-name="Animae">
+                <img src="file:///home/rishi/Downloads/night%20furry.jpg" alt="Animae">
+                <div class="card-body"><h6>Animae</h6></div>
+            </div>
+            
+            </div>
+    </div>
+
+    <div class="lightbox">
+        <div class="lightbox-content">
+            <span class="close-btn">&times;</span>
+            <img src="" alt="preview">
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
+
+/* General Reset */
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+body { background: #f4f4f4; padding: 20px; }
+
+.container { max-width: 1100px; margin: auto; }
+h1 { text-align: center; margin-bottom: 20px; }
+
+/* Filter Buttons */
+.filter-buttons { display: flex; justify-content: center; gap: 10px; margin-bottom: 30px; }
+.btn { padding: 10px 20px; border: none; background: white; cursor: pointer; border-radius: 5px; transition: 0.3s; }
+.btn.active { background: #333; color: white; }
+
+/* Grid Layout */
+.filterable-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.card { background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: 0.4s; }
+.card img { width: 100%; height: 200px; object-fit: cover; cursor: pointer; }
+.card.hide { display: none; } /* Used for filtering */
+
+/* Lightbox Styling */
+.lightbox { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: none; justify-content: center; align-items: center; z-index: 1000; }
+.lightbox-content { position: relative; max-width: 80%; }
+.lightbox img { width: 100%; border-radius: 5px; }
+.close-btn { position: absolute; top: -40px; right: 0; color: white; font-size: 30px; cursor: pointer; }
+
+// Select elements
+const filterButtons = document.querySelectorAll(".filter-buttons button");
+const filterableCards = document.querySelectorAll(".filterable-cards .card");
+const lightbox = document.querySelector(".lightbox");
+const lightboxImg = lightbox.querySelector("img");
+const closeBtn = document.querySelector(".close-btn");
+
+// 1. Filtering Functionality
+filterButtons.forEach(button => {
+    button.addEventListener("click", (e) => {
+        // Change active button style
+        document.querySelector(".active").classList.remove("active");
+        e.target.classList.add("active");
+
+        // Filter cards
+        filterableCards.forEach(card => {
+            // Show card if it matches filter or if filter is 'all'
+            if(card.dataset.name === e.target.dataset.name || e.target.dataset.name === "all") {
+                card.classList.remove("hide");
+            } else {
+                card.classList.add("hide");
+            }
+        });
+    });
+});
+
+// 2. Lightbox Functionality
+filterableCards.forEach(card => {
+    card.querySelector("img").addEventListener("click", () => {
+        const imgSrc = card.querySelector("img").src;
+        lightboxImg.src = imgSrc;
+        lightbox.style.display = "flex";
+    });
+});
+
+// Close Lightbox
+closeBtn.addEventListener("click", () => lightbox.style.display = "none");
+lightbox.addEventListener("click", (e) => {
+    if(e.target === lightbox) lightbox.style.display = "none";
+});
